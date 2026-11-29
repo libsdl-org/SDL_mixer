@@ -76,6 +76,7 @@
 		6314974C2D8D4A3600EEC879 /* Nes_Fds_Apu.cpp in Sources */ = {isa = PBXBuildFile; fileRef = 6314974B2D8D4A3600EEC879 /* Nes_Fds_Apu.cpp */; };
 		6314974E2D8D4A9200EEC879 /* Nes_Vrc7_Apu.cpp in Sources */ = {isa = PBXBuildFile; fileRef = 6314974D2D8D4A9200EEC879 /* Nes_Vrc7_Apu.cpp */; };
 		631497502D8D4AEA00EEC879 /* emu2413.c in Sources */ = {isa = PBXBuildFile; fileRef = 6314974F2D8D4AEA00EEC879 /* emu2413.c */; };
+		6315DA1230BC90C000DDF2DA /* Sp2_Emu.cpp in Sources */ = {isa = PBXBuildFile; fileRef = 6315DA1130BC90C000DDF2DA /* Sp2_Emu.cpp */; };
 		F307A2E12B54358D0012534B /* gme.h in Headers */ = {isa = PBXBuildFile; fileRef = F307A2E02B54358D0012534B /* gme.h */; settings = {ATTRIBUTES = (Public, ); }; };
 /* End PBXBuildFile section */
 
@@ -135,6 +136,7 @@
 		6314974B2D8D4A3600EEC879 /* Nes_Fds_Apu.cpp */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.cpp.cpp; name = Nes_Fds_Apu.cpp; path = ../../external/libgme/gme/Nes_Fds_Apu.cpp; sourceTree = "<group>"; };
 		6314974D2D8D4A9200EEC879 /* Nes_Vrc7_Apu.cpp */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.cpp.cpp; name = Nes_Vrc7_Apu.cpp; path = ../../external/libgme/gme/Nes_Vrc7_Apu.cpp; sourceTree = "<group>"; };
 		6314974F2D8D4AEA00EEC879 /* emu2413.c */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.c.c; name = emu2413.c; path = ../../external/libgme/gme/ext/emu2413.c; sourceTree = "<group>"; };
+		6315DA1130BC90C000DDF2DA /* Sp2_Emu.cpp */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.cpp.cpp; name = Sp2_Emu.cpp; path = ../../external/libgme/gme/Sp2_Emu.cpp; sourceTree = SOURCE_ROOT; };
 		F307A2E02B54358D0012534B /* gme.h */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.c.h; name = gme.h; path = ../../external/libgme/gme/gme.h; sourceTree = "<group>"; };
 		F3F70EDA281F61B4005AA27D /* gme.framework */ = {isa = PBXFileReference; explicitFileType = wrapper.framework; includeInIndex = 0; path = gme.framework; sourceTree = BUILT_PRODUCTS_DIR; };
 /* End PBXFileReference section */
@@ -213,6 +215,7 @@
 				F307A2912B54329C0012534B /* Sap_Emu.cpp */,
 				F307A2952B54329C0012534B /* Sms_Apu.cpp */,
 				F307A2892B54329C0012534B /* Snes_Spc.cpp */,
+				6315DA1130BC90C000DDF2DA /* Sp2_Emu.cpp */,
 				F307A29B2B54329C0012534B /* Spc_Cpu.cpp */,
 				F307A2AD2B54329C0012534B /* Spc_Dsp.cpp */,
 				F307A2A32B54329C0012534B /* Spc_Emu.cpp */,
@@ -404,6 +407,7 @@
 				6314974E2D8D4A9200EEC879 /* Nes_Vrc7_Apu.cpp in Sources */,
 				631497502D8D4AEA00EEC879 /* emu2413.c in Sources */,
 				63143A41304C120B0071F528 /* Hes_Apu_Adpcm.cpp in Sources */,
+				6315DA1230BC90C000DDF2DA /* Sp2_Emu.cpp in Sources */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};

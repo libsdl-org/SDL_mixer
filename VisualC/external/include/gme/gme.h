@@ -1,6 +1,6 @@
 /* Game music emulator library C interface (also usable from C++) */
 
-/* Game_Music_Emu 0.6.5 */
+/* Game_Music_Emu 0.6.6 */
 #ifndef GME_H
 #define GME_H
 
@@ -8,7 +8,7 @@
 	extern "C" {
 #endif
 
-#define GME_VERSION 0x000605 /* 1 byte major, 1 byte minor, 1 byte patch-level */
+#define GME_VERSION 0x000606 /* 1 byte major, 1 byte minor, 1 byte patch-level */
 
 /* Error string returned by library functions, or NULL if no error (success) */
 typedef const char* gme_err_t;
@@ -145,7 +145,10 @@ struct gme_info_t
 	/* fade length in milliseconds; -1 if unknown */
 	int fade_length;
 
-	int i5,i6,i7,i8,i9,i10,i11,i12,i13,i14,i15; /* reserved */
+	/* strings encoding, 1 if UTF-8, 0 if unknown ANSI codepage */
+	int isUtf8;
+
+	int i6,i7,i8,i9,i10,i11,i12,i13,i14,i15; /* reserved */
 
 	/* empty string ("") if not available */
 	const char* system;
@@ -226,6 +229,7 @@ extern BLARGG_EXPORT const gme_type_t
 	gme_nsf_type,
 	gme_nsfe_type,
 	gme_sap_type,
+	gme_sp2_type,
 	gme_spc_type,
 	gme_vgm_type,
 	gme_vgz_type;
