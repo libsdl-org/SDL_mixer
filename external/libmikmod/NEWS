@@ -1,3 +1,17 @@
+Summary of changes between libmikmod 3.1.26 and libmikmod 3.1.27:
+========================================================================
+
+libmikmod v3.1.27 was released on Nov. 28, 2026.
+
+- 669 and mtm loaders: fixed oob reads with crafted files.
+- unimod v5 loader: fixed oob writes and uninitialized pointer free
+  with crafted files.
+
+Thanks to:
+- Thanks to 'tinkerwren' for bug reports and the patches
+- Thanks to Jeehoon Kim for unimod bug reports
+
+
 Summary of changes between libmikmod 3.1.25 and libmikmod 3.1.26:
 ========================================================================
 

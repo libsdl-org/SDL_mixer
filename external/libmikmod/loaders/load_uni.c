@@ -20,8 +20,6 @@
 
 /*==============================================================================
 
-  $Id: load_uni.c,v 1.1.1.1 2004/06/01 12:16:17 raph Exp $
-
   UNIMOD (libmikmod's and APlayer's internal module format) loader
 
 ==============================================================================*/
@@ -133,7 +131,7 @@ static BOOL UNI_Init(void)
 static void UNI_Cleanup(void)
 {
 	_mik_free(wh);
-	s=NULL;
+	wh = s = NULL;
 }
 
 static UBYTE* readtrack(void)
@@ -385,15 +383,22 @@ static BOOL loadinstr5(void)
 		i->volfade=_mm_read_I_UWORD(modreader);
 		i->insname=readstring();
 
+		if(of.numsmp > 65535-numsmp) goto fail;
+
 		for(u=0;u<numsmp;u++,s++,of.numsmp++) {
 			/* Allocate more room for sample information if necessary */
-			if(of.numsmp+u==wavcnt) {
-				wavcnt+=UNI_SMPINCR;
+			if(of.numsmp==wavcnt) {
+				UWORD incr;
+				if(wavcnt==65535) goto fail;
+				if(wavcnt<65535-UNI_SMPINCR) wavcnt+=UNI_SMPINCR;
+				else wavcnt=65535;
+				incr=wavcnt-of.numsmp;
 				if(!(wh=(UNISMP05*)realloc(wh,wavcnt*sizeof(UNISMP05)))) {
 					_mm_errno=MMERR_OUT_OF_MEMORY;
 					return 0;
 				}
-				s=wh+(wavcnt-UNI_SMPINCR);
+				s=wh+(wavcnt-incr);
+				memset(s, 0, incr*sizeof(UNISMP05));
 			}
 
 			s->c2spd    =_mm_read_I_UWORD(modreader);
@@ -411,16 +416,13 @@ static BOOL loadinstr5(void)
 			s->vibdepth=vibdepth;
 			s->vibrate =vibrate;
 
-			if(_mm_eof(modreader)) {
-				free(wh);wh=NULL;
-				_mm_errno=MMERR_LOADING_SAMPLEINFO;
-				return 0;
-			}
+			if(_mm_eof(modreader)) goto fail;
 		}
 	}
 
 	/* sanity check */
 	if(!of.numsmp) {
+	fail:
 		if(wh) { free(wh);wh=NULL; }
 		_mm_errno=MMERR_LOADING_SAMPLEINFO;
 		return 0;

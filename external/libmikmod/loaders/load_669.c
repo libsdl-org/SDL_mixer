@@ -291,6 +291,7 @@ static BOOL S69_Load(BOOL curious)
 	if((mh->message[0])||(mh->message[36])||(mh->message[72]))
 		if((of.comment=(CHAR*)_mik_malloc(3*(36+1)+1)) != NULL) {
 			strncpy(of.comment,mh->message,36);
+			of.comment[36]=0; /* strncpy may not NUL-terminate */
 			strcat(of.comment,"\r");
 			if (mh->message[36]) strncat(of.comment,mh->message+36,36);
 			strcat(of.comment,"\r");
