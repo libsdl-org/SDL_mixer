@@ -1695,6 +1695,7 @@ bool MIX_SetTrackAudio(MIX_Track *track, MIX_Audio *audio)
     if (audio) {
         // external MIX_Audios shouldn't be able to get into a state where they aren't precached (except SINEWAVE,
         // which is generated on the fly). Make this assert more generic if we add another thing like SINEWAVE later!
+        // MIX_GetTrackAudio() makes a similar check, so if you make this more generic, change that, too!
         SDL_assert((audio->precache != NULL) || (audio->decoder == &MIX_Decoder_SINEWAVE));
 
         if (audio->precache) {
@@ -2146,7 +2147,12 @@ MIX_Audio *MIX_GetTrackAudio(MIX_Track *track)
     MIX_Audio *retval = NULL;
     if (CheckTrackParam(track)) {
         LockTrack(track);
-        retval = (track->input_audio && track->input_audio->precache) ? track->input_audio : NULL;  // don't allow access to the MIX_Audio if this was a temporary one created for MIX_SetTrackIOStream.
+        // don't allow access to the MIX_Audio if this was a temporary one created for MIX_SetTrackIOStream.
+        // external MIX_Audios shouldn't be able to get into a state where they aren't precached (except SINEWAVE,
+        // which is generated on the fly). Make this check (and the one in MIX_SetTrackAudio()) more generic if we add another thing like SINEWAVE later!
+        if (track->input_audio && (track->input_audio->precache || (track->input_audio->decoder == &MIX_Decoder_SINEWAVE))) {
+            retval = track->input_audio;
+        }
         UnlockTrack(track);
     }
     return retval;
