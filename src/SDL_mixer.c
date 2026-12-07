@@ -2350,9 +2350,9 @@ bool MIX_PlayTag(MIX_Mixer *mixer, const char *tag, SDL_PropertiesID options)
     }
 
     bool retval = true;
+    LockMixer(mixer);  // so all tracks start at the same time.
     SDL_LockRWLockForReading(list->rwlock);
     const size_t total = list->num_tracks;
-    LockMixer(mixer);  // so all tracks start at the same time.
 
     for (size_t i = 0; i < total; i++) {
         MIX_Track *track = list->tracks[i];
@@ -2363,8 +2363,8 @@ bool MIX_PlayTag(MIX_Mixer *mixer, const char *tag, SDL_PropertiesID options)
         }
     }
 
-    UnlockMixer(mixer);
     SDL_UnlockRWLock(list->rwlock);
+    UnlockMixer(mixer);
 
     return retval;
 }
