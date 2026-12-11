@@ -95,7 +95,6 @@ static void *MINIMP3_CreateFromRW(SDL_RWops *src, int freesrc)
     MP3_RWseek(&music->file, 0, RW_SEEK_SET);
 
     if (mp3dec_ex_open_cb(&music->dec, &music->io, MP3D_SEEK_TO_SAMPLE) != 0) {
-        mp3dec_ex_close(&music->dec);
         SDL_free(music);
         Mix_SetError("music_minimp3: corrupt mp3 file (bad stream).");
         return NULL;
