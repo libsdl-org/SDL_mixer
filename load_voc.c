@@ -51,6 +51,7 @@ typedef struct vocstuff {
 	Uint32	size;		/* word length of data */
 	Uint8 	channels;	/* number of sound channels */
 	int     has_extended;       /* Has an extended block been read? */
+	int     saw_term;           /* saw termination block */
 } vs_t;
 
 /* Size field */ 
@@ -135,8 +136,10 @@ static int voc_get_block(SDL_RWops *src, vs_t *v, SDL_AudioSpec *spec)
         if (SDL_RWread(src, &block, sizeof (block), 1) != 1)
             return 1;  /* assume that's the end of the file. */
 
-        if (block == VOC_TERM)
+        if (block == VOC_TERM) {
+            v->saw_term = 1;
             return 1;
+        }
 
         if (SDL_RWread(src, bits24, sizeof (bits24), 1) != 1)
             return 1;  /* assume that's the end of the file. */
@@ -428,6 +431,8 @@ SDL_AudioSpec *Mix_LoadVOC_RW (SDL_RWops *src, int freesrc,
     {
         if (!voc_get_block(src, &v, spec))
             goto done;
+        else if (v.saw_term)
+            break;
 
         *audio_len += v.rest;
         ptr = SDL_realloc(*audio_buf, *audio_len);
