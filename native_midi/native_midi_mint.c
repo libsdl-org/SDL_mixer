@@ -23,6 +23,12 @@
 #ifdef __MINT__
 
 #include <stdlib.h>
+#ifdef DEBUG_NATIVE_MIDI
+#include <stdio.h>
+#define DPRINTF(...)    printf(__VA_ARGS__)
+#else
+#define DPRINTF(...)
+#endif
 
 #include <umidi.h>
 
@@ -163,7 +169,7 @@ NativeMidiSong *native_midi_loadsong_RW(SDL_RWops *rw, int freerw)
     MIDIEvent *events;
     Uint16 division;
 
-    printf("%s\n", __FUNCTION__);
+    DPRINTF("%s\n", __FUNCTION__);
 
     song = (NativeMidiSong *)malloc(sizeof(*song));
     if (song)
@@ -186,7 +192,7 @@ NativeMidiSong *native_midi_loadsong_RW(SDL_RWops *rw, int freerw)
 
 void native_midi_freesong(NativeMidiSong *song)
 {
-    printf("%s\n", __FUNCTION__);
+    DPRINTF("%s\n", __FUNCTION__);
 
     if (!song)
         return;
@@ -203,7 +209,7 @@ void native_midi_freesong(NativeMidiSong *song)
  * song and closed when it stops */
 void native_midi_start(NativeMidiSong *song, int loops)
 {
-    printf("%s: %d\n", __FUNCTION__, loops);
+    DPRINTF("%s: %d\n", __FUNCTION__, loops);
 
     UMidiClose(&s_ctx);
     if (UMidiOpen(&s_ctx))
@@ -215,7 +221,7 @@ void native_midi_start(NativeMidiSong *song, int loops)
 
 void native_midi_stop()
 {
-    printf("%s\n", __FUNCTION__);
+    DPRINTF("%s\n", __FUNCTION__);
 
     UMidiClose(&s_ctx);
 }
@@ -227,7 +233,7 @@ int native_midi_active()
 
 void native_midi_setvolume(int volume)
 {
-    printf("%s: %d\n", __FUNCTION__, volume);
+    DPRINTF("%s: %d\n", __FUNCTION__, volume);
 
     s_volume = volume;
     UMidiSetVolume(&s_ctx, umidi_volume(volume));
