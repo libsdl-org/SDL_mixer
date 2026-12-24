@@ -632,7 +632,7 @@ int mp3dec_iterate_cb(mp3dec_io_t *io, uint8_t *buf, size_t buf_size, MP3D_ITERA
     }
     if (filled < buf_size)
         eof = 1;
-    if (filled < MINIMP3_BUF_SIZE)
+    if (eof)
         mp3dec_skip_id3v1(buf, &filled);
     do
     {
@@ -893,15 +893,26 @@ seek_zero:
                     readed = dec->io->read((uint8_t *)hdr, HDR_SIZE, dec->io->read_data);
                     if (readed != HDR_SIZE)
                         return MP3D_E_IOERROR;
+                    if (!hdr_valid(hdr))
+                        break;
                     frame_size = hdr_frame_bytes(hdr, dec->free_format_bytes) + hdr_padding(hdr);
+                    if (frame_size < HDR_SIZE || (size_t)frame_size > dec->file.size)
+                        break;
                     readed = dec->io->read((uint8_t *)hdr + HDR_SIZE, frame_size - HDR_SIZE, dec->io->read_data);
                     if (readed != (size_t)(frame_size - HDR_SIZE))
                         return MP3D_E_IOERROR;
                     bs_init(bs, hdr + HDR_SIZE, frame_size - HDR_SIZE);
                 } else
                 {
+                    if (dec->index.frames[i - 1].offset > dec->file.size ||
+                        (dec->file.size - dec->index.frames[i - 1].offset) < HDR_SIZE)
+                        break;
                     hdr = dec->file.buffer + dec->index.frames[i - 1].offset;
+                    if (!hdr_valid(hdr))
+                        break;
                     frame_size = hdr_frame_bytes(hdr, dec->free_format_bytes) + hdr_padding(hdr);
+                    if (frame_size < HDR_SIZE || (uint64_t)frame_size > (dec->file.size - dec->index.frames[i - 1].offset))
+                        break;
                     bs_init(bs, hdr + HDR_SIZE, frame_size - HDR_SIZE);
                 }
                 if (HDR_IS_CRC(hdr))
