@@ -232,6 +232,15 @@
     </div>
 
     <script type='text/javascript'>
+      // SDL listens for keys on the window and calls preventDefault() on them, which
+      // breaks Ctrl-C/Cmd-C (and F12, etc.) in the source code and output panes.
+      // Keep key events that happen in those panes from bubbling up to SDL.
+      for (const id of ['source-code', 'output-container']) {
+        for (const type of ['keydown', 'keyup', 'keypress']) {
+          document.getElementById(id).addEventListener(type, (e) => e.stopPropagation());
+        }
+      }
+
       var Module = {
         preRun: [],
         postRun: [],
