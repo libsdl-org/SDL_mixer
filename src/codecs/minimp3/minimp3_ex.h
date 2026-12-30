@@ -445,8 +445,15 @@ int mp3dec_load_cb(mp3dec_t *dec, mp3dec_io_t *io, uint8_t *buf, size_t buf_size
             detected_samples = samples*(uint64_t)frames;
             if (detected_samples >= (uint64_t)to_skip)
                 detected_samples -= to_skip;
-            if (padding > 0 && detected_samples >= (uint64_t)padding)
-                detected_samples -= padding;
+            else
+                detected_samples = 0;
+            if (padding > 0)
+            {
+                if (detected_samples >= (uint64_t)padding)
+                    detected_samples -= padding;
+                else
+                    detected_samples = 0;
+            }
             if (!detected_samples)
                 return 0;
         }
@@ -715,8 +722,15 @@ static int mp3dec_load_index(void *user_data, const uint8_t *frame, int frame_si
                 dec->samples = hdr_frame_samples(frame)*info->channels*(uint64_t)frames;
                 if (dec->samples >= (uint64_t)dec->start_delay)
                     dec->samples -= dec->start_delay;
-                if (padding > 0 && dec->samples >= (uint64_t)padding)
-                    dec->samples -= padding;
+                else
+                    dec->samples = 0;
+                if (padding > 0)
+                {
+                    if (dec->samples >= (uint64_t)padding)
+                        dec->samples -= padding;
+                    else
+                        dec->samples = 0;
+                }
                 dec->detected_samples = dec->samples;
                 dec->vbr_tag_found = 1;
                 return MP3D_E_USER;
@@ -861,8 +875,8 @@ seek_zero:
         }
         for (i = 0; i < dec->index.num_frames; i++)
             dec->index.frames[i].offset += dec->start_offset;
-        if (dec->detected_samples)
-            dec->samples = dec->detected_samples;
+        if (dec->vbr_tag_found)
+            dec->samples = dec->detected_samples; /* the tag is authoritative even when it leaves 0 playable samples */
         if (dec->samples && dec->cur_sample > dec->samples)
         {
             dec->cur_sample = dec->samples;
@@ -997,8 +1011,8 @@ size_t mp3dec_ex_read_frame(mp3dec_ex_t *dec, mp3d_sample_t **buf, mp3dec_frame_
             dec->last_error = MP3D_E_PARAM;
         return 0;
     }
-    if (dec->detected_samples && dec->cur_sample >= dec->detected_samples)
-        return 0; /* at end of stream */
+    if (dec->vbr_tag_found && dec->cur_sample >= dec->detected_samples)
+        return 0; /* at end of stream: with a vbr tag the count is the playable length, even when it is 0 */
     if (dec->last_error)
         return 0; /* error eof state, seek can reset it */
     *buf = NULL;
