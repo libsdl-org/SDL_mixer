@@ -264,6 +264,7 @@ Low Level Push API
 typedef struct
 {
     int frame_bytes;
+    int frame_offset;
     int channels;
     int sample_rate;
     int layer;  /* Set to 0 when no complete MP3 frame is available. Otherwise set to 1, 2 or 3. */
@@ -967,7 +968,7 @@ static void drmp3_L12_read_scalefactors(drmp3_bs *bs, drmp3_uint8 *pba, drmp3_ui
             if (mask & m)
             {
                 int b = drmp3_bs_get_bits(bs, 6);
-                s = g_deq_L12[ba*3 - 6 + b % 3]*(int)(1 << 21 >> b/3);
+                s = g_deq_L12[ba*3 - 6 + b % 3]*((drmp3_uint32)1 << 21 >> b/3);
             }
             *scf++ = s;
         }
@@ -1237,7 +1238,7 @@ static float drmp3_L3_ldexp_q2(float y, int exp_q2)
     do
     {
         e = DRMP3_MIN(30*4, exp_q2);
-        y *= g_expfrac[e & 3]*(1 << 30 >> (e >> 2));
+        y *= g_expfrac[e & 3]*((drmp3_uint32)1 << 30 >> (e >> 2));
     } while ((exp_q2 -= e) > 0);
     return y;
 }
@@ -2371,6 +2372,7 @@ DRMP3_API int drmp3dec_decode_frame(drmp3dec *dec, const drmp3_uint8 *mp3, int m
     hdr = mp3 + i;
     DRMP3_COPY_MEMORY(dec->header, hdr, DRMP3_HDR_SIZE);
     info->frame_bytes = i + frame_size;
+    info->frame_offset = i;
     info->channels = DRMP3_HDR_IS_MONO(hdr) ? 1 : 2;
     info->sample_rate = drmp3_hdr_sample_rate_hz(hdr);
     info->layer = 4 - DRMP3_HDR_GET_LAYER(hdr);
@@ -3284,6 +3286,9 @@ static drmp3_bool32 drmp3_init_internal(drmp3* pMP3, drmp3_read_proc onRead, drm
     firstFramePCMFrameCount = drmp3_decode_next_frame_ex(pMP3, (drmp3d_sample_t*)pMP3->pcmFrames, &firstFrameInfo, &pFirstFrameData);
     if (firstFramePCMFrameCount > 0) {
         DRMP3_ASSERT(pFirstFrameData != NULL);
+
+        pFirstFrameData += firstFrameInfo.frame_offset;
+        firstFrameInfo.frame_bytes -= firstFrameInfo.frame_offset;
 
         /*
         It might be a header. If so, we need to clear out the cached PCM frames in order to trigger a reload of fresh
